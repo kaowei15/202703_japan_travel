@@ -33,6 +33,7 @@
         .category-hotel { border-left-color: #14b8a6; }
         .category-shopping { border-left-color: #ec4899; }
         .category-anime { border-left-color: #8b5cf6; }
+        .category-admission { border-left-color: #ef4444; }
         .category-other { border-left-color: #6b7280; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .sync-status {
@@ -98,9 +99,11 @@
                     <p class="text-xs opacity-70">≈ ¥<span id="totalPersonalTWDtoJPY">0</span></p>
                 </div>
                 <div class="bg-white/20 backdrop-blur rounded-xl p-3 text-center col-span-2">
-                    <p class="text-xs opacity-80">💰 總花費 (含手續費)</p>
+                    <p class="text-xs opacity-80">💰 總花費（含手續費，不含代墊）</p>
                     <p class="text-lg font-bold"><span class="text-indigo-200">¥<span id="totalPersonalAllJPY">0</span></span> <span class="text-sm opacity-70">≈</span> <span class="text-teal-200">NT$<span id="totalPersonalAllTWD">0</span></span></p>
                     <p class="text-xs opacity-80 mt-1">💳 台新回饋合計 ≈ NT$<span id="totalTaishinReward">0</span></p>
+                    <p class="text-xs opacity-80 mt-1">🤝 他們欠我 <span id="advanceUnpaidText" class="text-yellow-300 font-semibold">NT$0</span></p>
+                    <p class="text-xs opacity-80 mt-1">💸 我欠朋友 <span id="oweUnpaidText" class="text-rose-300 font-semibold">NT$0</span></p>
                 </div>
             </div>
 
@@ -122,7 +125,7 @@
             </div>
 
             <!-- 分類統計 -->
-            <div class="grid grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs">
+            <div class="grid grid-cols-4 md:grid-cols-7 gap-2 text-center text-xs">
                 <div class="bg-blue-400/30 rounded-lg p-2">
                     <i class="fas fa-train"></i>
                     <p>交通</p>
@@ -147,6 +150,12 @@
                     <p class="font-bold">¥<span id="catAnime">0</span></p>
                     <p class="text-[10px] font-semibold text-yellow-300 leading-tight" title="其中代購金額">(¥<span id="catProxyAnime">0</span>)</p>
                 </div>
+                <div class="bg-red-400/30 rounded-lg p-2">
+                    <i class="fas fa-torii-gate"></i>
+                    <p>門票</p>
+                    <p class="font-bold">¥<span id="catAdmission">0</span></p>
+                    <p class="text-[10px] font-semibold text-yellow-300 leading-tight" title="其中代購金額">(¥<span id="catProxyAdmission">0</span>)</p>
+                </div>
                 <div class="bg-orange-400/30 rounded-lg p-2">
                     <i class="fas fa-utensils"></i>
                     <p>飲食</p>
@@ -165,11 +174,14 @@
         <!-- 主分頁標籤 -->
         <section class="sticky top-2 z-30">
             <div class="flex overflow-x-auto no-scrollbar py-2 gap-2 bg-slate-50/80 backdrop-blur-md rounded-xl p-1 shadow-sm">
-                <button onclick="showMainTab('personal')" id="btn-main-personal" class="tab-btn active shrink-0 flex-1 px-5 py-2 rounded-lg border border-slate-200 bg-white font-bold transition-all text-sm">
+                <button onclick="showMainTab('personal')" id="btn-main-personal" class="tab-btn active shrink-0 flex-1 px-1 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition-all text-xs sm:text-sm whitespace-nowrap">
                     <i class="fas fa-user mr-1"></i> 個人花費
                 </button>
-                <button onclick="showMainTab('proxy')" id="btn-main-proxy" class="tab-btn shrink-0 flex-1 px-5 py-2 rounded-lg border border-slate-200 bg-white font-bold transition-all text-sm">
+                <button onclick="showMainTab('proxy')" id="btn-main-proxy" class="tab-btn shrink-0 flex-1 px-1 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition-all text-xs sm:text-sm whitespace-nowrap">
                     <i class="fas fa-users mr-1"></i> 代購記帳
+                </button>
+                <button onclick="showMainTab('advance')" id="btn-main-advance" class="tab-btn shrink-0 flex-1 px-1 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition-all text-xs sm:text-sm whitespace-nowrap">
+                    <i class="fas fa-handshake mr-1"></i> 代墊收款
                 </button>
             </div>
         </section>
@@ -222,6 +234,7 @@
                             <option value="hotel">🏨 住宿</option>
                             <option value="shopping">🛍️ 購物</option>
                             <option value="anime">🎮 動漫</option>
+                            <option value="admission">⛩️ 門票</option>
                             <option value="food">🍜 飲食</option>
                             <option value="other">📦 其他</option>
                         </select>
@@ -234,6 +247,7 @@
                             <option value="paypay_taishin">PayPay (台新)</option>
                             <option value="card_esun">玉山卡</option>
                             <option value="card_taishin">台新卡</option>
+                            <option value="friend">🤝 朋友先付</option>
                         </select>
                     </div>
                     <div id="currencyField">
@@ -304,6 +318,31 @@
                             <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-600 whitespace-nowrap"><input type="checkbox" id="expenseFeeOn" checked onchange="calculateFee()" class="w-4 h-4 rounded border-slate-300"> 收 1.5% 手續費</label>
                         </div>
                     </div>
+                    <div id="friendPayBox" class="hidden col-span-2 md:col-span-3 mt-1 pt-3 border-t border-dashed border-slate-200">
+                        <span class="text-sm font-bold text-slate-600"><i class="fas fa-handshake mr-1 text-amber-500"></i>朋友先幫我付</span>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <div>
+                                <label class="text-xs text-slate-500">哪位朋友付的</label>
+                                <input type="text" id="friendPayName" list="friendNames" placeholder="朋友" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-500">我負擔（空白＝全額）</label>
+                                <input type="number" inputmode="decimal" min="0" id="friendPayMine" placeholder="全額" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">上面「金額」填朋友實際付的總額。這筆不是你的卡或現金付的，之後到「代墊收款」還他。</p>
+                    </div>
+                    <div id="shareBox" class="col-span-2 md:col-span-3 mt-1 pt-3 border-t border-dashed border-slate-200">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-sm font-bold text-slate-600"><i class="fas fa-handshake mr-1 text-yellow-500"></i>我先付、朋友的份（選填）</span>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="splitEvenly('form')" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs text-slate-600 hover:bg-slate-50 whitespace-nowrap">均分（含我）</button>
+                                <button type="button" onclick="addShareRow('form')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-yellow-800 text-xs font-bold hover:bg-yellow-200 whitespace-nowrap"><i class="fas fa-plus mr-1"></i>加一位</button>
+                            </div>
+                        </div>
+                        <div id="shareRows" class="mt-2 space-y-2"></div>
+                        <p id="shareSummary" class="text-xs text-slate-500 mt-1"></p>
+                    </div>
                 </div>
                 <button onclick="addExpense()" class="mt-3 w-full py-2 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 transition">
                     <i class="fas fa-plus mr-1"></i> 新增記錄
@@ -333,6 +372,7 @@
                             <option value="hotel">🏨 住宿</option>
                             <option value="shopping">🛍️ 購物</option>
                             <option value="anime">🎮 動漫</option>
+                            <option value="admission">⛩️ 門票</option>
                             <option value="food">🍜 飲食</option>
                             <option value="other">📦 其他</option>
                         </select>
@@ -345,6 +385,7 @@
                             <option value="paypay_taishin">📱 PayPay(台新)</option>
                             <option value="card_esun">💳 玉山卡</option>
                             <option value="card_taishin">💳 台新卡</option>
+                        <option value="friend">🤝 朋友先付</option>
                         </select>
                         
                         <!-- 日期篩選 -->
@@ -369,6 +410,17 @@
                     <p class="text-center text-slate-400 py-8"><i class="fas fa-spinner fa-spin mr-2"></i>載入中...</p>
                 </div>
             </section>
+        </div>
+
+        <!-- 代墊收款分頁 -->
+        <div id="main-tab-advance" class="main-tab-content">
+            <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-4">
+                <h3 class="font-bold text-slate-700 mb-1"><i class="fas fa-handshake mr-2 text-yellow-500"></i>代墊收款</h3>
+                <p class="text-xs text-slate-500 mb-3">我先付的，新增花費時填「朋友的份」；朋友先幫我付的，付款方式選「朋友先付」。每一筆都照當時付的幣別（日幣或台幣）記，按人累積；卡片上隨時看得到「折台幣」是多少（只把日幣換成台幣）。中間先還的款按「還款」記一筆，旅程結束再按「結算」處理剩下的。</p>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-600"><input type="checkbox" id="shareFeeToggle" checked onchange="setShareFee(this.checked)" class="w-4 h-4 rounded border-slate-300"> 刷卡手續費按比例一起收</label>
+                <p class="text-xs text-slate-400 mt-1">結算時的匯率預設是最上面的匯率，可以在結算面板改，或直接填實際金額反推。</p>
+            </section>
+            <div id="advanceList" class="space-y-4"></div>
         </div>
 
         <!-- 代購分頁 -->
@@ -471,6 +523,7 @@
                             <option value="hotel">🏨 住宿</option>
                             <option value="shopping">🛍️ 購物</option>
                             <option value="anime">🎮 動漫</option>
+                            <option value="admission">⛩️ 門票</option>
                             <option value="food">🍜 飲食</option>
                             <option value="other">📦 其他</option>
                         </select>
@@ -484,6 +537,7 @@
                         <option value="paypay_taishin">PayPay (台新)</option>
                         <option value="card_esun">玉山卡</option>
                         <option value="card_taishin">台新卡</option>
+                            <option value="friend">🤝 朋友先付</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -506,6 +560,19 @@
                 <div id="modalRewardField" class="hidden">
                     <label class="text-xs text-slate-500">台新回饋 % <span id="modalRewardPreview" class="text-emerald-600 font-medium"></span></label>
                     <input type="number" id="modalExpenseRewardRate" value="3.3" step="0.1" min="0" inputmode="decimal" oninput="calculateModalFee()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div id="modalFxField" class="hidden">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs text-slate-500">這筆匯率</label>
+                            <input type="number" id="modalExpenseFxRate" step="0.0001" min="0" inputmode="decimal" placeholder="空白＝頁面匯率" oninput="onFxRateInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500">帳單台幣（含手續費）</label>
+                            <input type="number" id="modalExpenseBillTwd" min="0" inputmode="decimal" placeholder="填了自動反推" oninput="onBillTwdInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">只影響這一筆的台幣換算、回饋預估和向朋友收的台幣。兩格填一格就好，另一格會自動算。</p>
                 </div>
                 <div>
                     <label class="text-xs text-slate-500">活動店家（選填，刷卡回饋追蹤用）</label>
@@ -553,6 +620,31 @@
                 </div>
                 <div id="modalFeeToggleField" class="hidden">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-600 whitespace-nowrap"><input type="checkbox" id="modalExpenseFeeOn" checked onchange="calculateModalFee()" class="w-5 h-5 rounded border-slate-300"> 收 1.5% 手續費</label>
+                </div>
+                <div id="modalFriendPayBox" class="hidden pt-3 border-t border-dashed border-slate-200">
+                    <span class="text-sm font-bold text-slate-600"><i class="fas fa-handshake mr-1 text-amber-500"></i>朋友先幫我付</span>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <div>
+                            <label class="text-xs text-slate-500">哪位朋友付的</label>
+                            <input type="text" id="modalFriendPayName" list="friendNames" placeholder="朋友" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500">我負擔（空白＝全額）</label>
+                            <input type="number" inputmode="decimal" min="0" id="modalFriendPayMine" placeholder="全額" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                    <label class="mt-2 inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer"><input type="checkbox" id="modalFriendSettled" class="w-4 h-4 rounded border-slate-300"> 我已經還他了</label>
+                </div>
+                <div id="modalShareBox" class="pt-3 border-t border-dashed border-slate-200">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-sm font-bold text-slate-600"><i class="fas fa-handshake mr-1 text-yellow-500"></i>我先付、朋友的份</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="splitEvenly('modal')" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs text-slate-600 hover:bg-slate-50 whitespace-nowrap">均分（含我）</button>
+                            <button type="button" onclick="addShareRow('modal')" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-yellow-800 text-xs font-bold hover:bg-yellow-200 whitespace-nowrap"><i class="fas fa-plus mr-1"></i>加一位</button>
+                        </div>
+                    </div>
+                    <div id="modalShareRows" class="mt-2 space-y-2"></div>
+                    <p id="modalShareSummary" class="text-xs text-slate-500 mt-1"></p>
                 </div>
             </div>
             <div class="flex gap-2 p-4 border-t border-slate-200">
@@ -623,6 +715,8 @@
         </div>
     </div>
 
+    <datalist id="friendNames"></datalist>
+
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -636,6 +730,8 @@
         const expensesRef = db.ref('expenses_okayama');
         const proxyRef = db.ref('proxy_accounting_okayama');
         const settingsRef = db.ref('expense_settings_okayama');
+        const settleRef = db.ref('advance_settlements_okayama');   // 代墊結算紀錄
+        const repayRef = db.ref('advance_repayments_okayama');     // 代墊中間還款紀錄
 
         // 初始化日期
         document.getElementById('expenseDate').valueAsDate = new Date();
@@ -673,10 +769,17 @@
                 return;
             }
 
+            const sh = readShares('form');
+            if (sh.error) { alert(sh.error); return; }
+            let fp = null;
+            if (payment === 'friend') { fp = readFriendPay('form', amount); if (fp.error) { alert(fp.error); return; } }
+
             setSyncStatus('syncing', '同步中...');
             const rec = { date, category, amount, currency, fee, item, payment, note, createdAt: Date.now() };
             if (store) rec.store = store;
             if (payment === 'card_taishin') rec.rewardRate = readRewardRate('form');
+            if (sh.list.length) rec.shares = sh.list;
+            if (fp) { rec.paidBy = fp.name; if (fp.mine < amount) rec.myShare = fp.mine; }
             expensesRef.push(rec)
                 .then(() => {
                     document.getElementById('expenseStore').value = '';
@@ -686,6 +789,9 @@
                     document.getElementById('expenseNote').value = '';
                     document.getElementById('expenseRewardRate').value = TAISHIN_REWARD_DEFAULT;
                     document.getElementById('expenseFeeOn').checked = true;
+                    document.getElementById('shareRows').innerHTML = '';
+                    document.getElementById('friendPayName').value = '';
+                    document.getElementById('friendPayMine').value = '';
                     calculateFee();
                 })
                 .catch(err => {
@@ -717,8 +823,13 @@
         }
         function taishinReward(e, rate) {
             if (e.payment !== 'card_taishin') return 0;
-            const twd = (e.currency || 'JPY') === 'TWD' ? e.amount : e.amount * rate;
+            const twd = (e.currency || 'JPY') === 'TWD' ? e.amount : e.amount * recRate(e, rate);
             return Math.floor(twd * taishinRewardRate(e) / 100);
+        }
+        // 這一筆用的匯率：自訂的 fxRate 優先，沒有就用頁面匯率
+        function recRate(e, rate) {
+            const r = Number(e && e.fxRate);
+            return r > 0 ? r : rate;
         }
         function pageRate() {
             return parseFloat(document.getElementById('exchangeRate').value) || 0.2;
@@ -728,16 +839,45 @@
             const id = PAY_IDS[which], el = k => document.getElementById(id[k]);
             const payment = el('pay').value, cur = el('cur');
             const isTaishin = payment === 'card_taishin';
-            cur.disabled = !isTaishin;   // 只有台新卡可以選幣別
+            const isFriend = payment === 'friend';
+            cur.disabled = !(isTaishin || isFriend);   // 台新卡、朋友先付可以選幣別
             if (payment === 'cash' || payment === 'card_esun') cur.value = 'JPY';
             else if (payment === 'paypay_esun' || payment === 'paypay_taishin') cur.value = 'TWD';
             else if (isTaishin && !keepCurrency) cur.value = 'TWD';
+            else if (isFriend && !keepCurrency) cur.value = 'JPY';
             el('feeOnField').classList.toggle('hidden', !isTaishin);
             el('rwField').classList.toggle('hidden', !isTaishin);
+            const fid = friendIds(which);
+            document.getElementById(fid.box).classList.toggle('hidden', !isFriend);
+            document.getElementById(fid.share).classList.toggle('hidden', isFriend);
             recalcFee(which);
         }
 
         function recalcFee(which) {
+            recalcFeeCore(which);
+            updateShareSummary(which);
+            if (which === 'modal') updateModalFx();
+        }
+        // 編輯視窗的「這筆匯率」：只有日幣花費才顯示；金額或手續費變了，帳單台幣跟著重算
+        function updateModalFx() {
+            const isJpy = document.getElementById('modalExpenseCurrency').value === 'JPY';
+            document.getElementById('modalFxField').classList.toggle('hidden', !isJpy);
+            if (isJpy) onFxRateInput();
+        }
+        function fxBase() {
+            return (parseFloat(document.getElementById('modalExpenseAmount').value) || 0) + (parseFloat(document.getElementById('modalExpenseFee').value) || 0);
+        }
+        function onFxRateInput() {
+            const fx = parseFloat(document.getElementById('modalExpenseFxRate').value);
+            const bill = document.getElementById('modalExpenseBillTwd');
+            bill.value = fx > 0 && fxBase() > 0 ? Math.round(fxBase() * fx) : '';
+        }
+        function onBillTwdInput() {
+            const bill = parseFloat(document.getElementById('modalExpenseBillTwd').value);
+            const base = fxBase();
+            document.getElementById('modalExpenseFxRate').value = bill > 0 && base > 0 ? String(parseFloat((bill / base).toFixed(6))) : '';
+        }
+        function recalcFeeCore(which) {
             const id = PAY_IDS[which], el = k => document.getElementById(id[k]);
             const payment = el('pay').value, currency = el('cur').value;
             const amount = parseFloat(el('amt').value) || 0;
@@ -773,6 +913,634 @@
         function calculateFee() { recalcFee('form'); }
         function calculateModalFee() { recalcFee('modal'); }
 
+        // ========== 朋友先付：朋友先幫我付，我之後還 ==========
+        // 付款方式 'friend'；paidBy 是朋友名字，amount 是朋友實際付的總額，
+        // myShare 是我要負擔的（沒填＝全額），settled 是我已經還了。
+        function friendIds(which) {
+            return which === 'modal'
+                ? { box: 'modalFriendPayBox', name: 'modalFriendPayName', mine: 'modalFriendPayMine', settled: 'modalFriendSettled', share: 'modalShareBox' }
+                : { box: 'friendPayBox', name: 'friendPayName', mine: 'friendPayMine', settled: null, share: 'shareBox' };
+        }
+        function friendPaid(e) {
+            if (!e || e.payment !== 'friend' || !e.paidBy) return null;
+            const total = Number(e.amount) || 0;
+            const mine = e.myShare != null && e.myShare !== '' ? Math.min(Number(e.myShare) || 0, total) : total;
+            return { name: String(e.paidBy), amount: mine, settled: !!e.settled };
+        }
+        // 讀「朋友先付」欄位；回傳 { name, mine, settled } 或 { error }
+        function readFriendPay(which, amount) {
+            const fid = friendIds(which);
+            const name = document.getElementById(fid.name).value.trim();
+            if (!name) return { error: '請填是哪位朋友先付的' };
+            const raw = document.getElementById(fid.mine).value.trim();
+            const mine = raw === '' ? amount : parseFloat(raw);
+            if (!(mine > 0)) return { error: '「我要負擔」要大於 0，或留空代表全額' };
+            if (mine > amount) return { error: '我要負擔的 ' + mine + ' 比這筆金額 ' + amount + ' 還多' };
+            const settled = fid.settled ? document.getElementById(fid.settled).checked : false;
+            return { name, mine, settled };
+        }
+        function fillFriendPay(which, data) {
+            const fid = friendIds(which);
+            document.getElementById(fid.name).value = (data && data.paidBy) || '';
+            document.getElementById(fid.mine).value = data && data.myShare != null ? data.myShare : '';
+            if (fid.settled) document.getElementById(fid.settled).checked = !!(data && data.settled);
+        }
+
+        // ========== 代墊：我先付，之後跟朋友收 ==========
+        // 每筆花費可以有 shares: [{ name, amount, paid }]，amount 跟這筆花費同幣別。
+        // 我的份 = 這筆金額 − 朋友的份。「花費統計」只算我的份；花費列表顯示的是實際付出（對帳單金額）。
+        let shareFeeOn = true;   // 刷卡手續費按比例一起跟朋友收（雲端設定 shareFee，預設要收）
+        const SHARE_IDS = {
+            form:  { rows: 'shareRows', sum: 'shareSummary' },
+            modal: { rows: 'modalShareRows', sum: 'modalShareSummary' }
+        };
+
+        function escHtml(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function fmtMoney(cur, n) {
+            return (cur === 'TWD' ? 'NT$' : '¥') + Math.round(n).toLocaleString();
+        }
+
+        // 這筆花費裡朋友的份。k 是雲端裡的 key（陣列索引），勾已收時要用
+        function shareEntries(e) {
+            if (!e || !e.shares) return [];
+            const total = Number(e.amount) || 0, fee = Number(e.fee) || 0;
+            return Object.entries(e.shares)
+                .filter(([, s]) => s && s.name && Number(s.amount) > 0)
+                .map(([k, s]) => {
+                    const amount = Number(s.amount);
+                    const feePart = shareFeeOn && total > 0 ? Math.round(fee * amount / total) : 0;
+                    return { k, name: String(s.name), amount, paid: !!s.paid, feePart };
+                });
+        }
+
+        // 我自己的份（幣別同這筆）：金額扣掉朋友的，手續費扣掉朋友分攤的
+        function myPart(e) {
+            const fp = friendPaid(e);
+            if (fp) return { amount: fp.amount, fee: 0 };
+            const list = shareEntries(e);
+            const others = list.reduce((a, x) => a + x.amount, 0);
+            const otherFee = list.reduce((a, x) => a + x.feePart, 0);
+            return {
+                amount: Math.max(0, (Number(e.amount) || 0) - others),
+                fee: Math.max(0, (Number(e.fee) || 0) - otherFee)
+            };
+        }
+
+        // { JPY, TWD } → 「¥X ＋ NT$Y」（兩種幣別分開，不換算）
+        function fmtBy(by) {
+            const a = [];
+            if (by.JPY > 0) a.push(fmtMoney('JPY', by.JPY));
+            if (by.TWD > 0) a.push(fmtMoney('TWD', by.TWD));
+            return a.length ? a.join(' ＋ ') : 'NT$0';
+        }
+
+        // 把每位朋友「目前」（扣掉還款後）的各幣別淨額，分成：他們欠我 unpaid、我欠朋友 owe（兩種幣別分開）
+        function advanceTotals(data) {
+            const unpaid = { JPY: 0, TWD: 0 }, owe = { JPY: 0, TWD: 0 };
+            Object.values(advanceByPerson(data)).forEach(p => {
+                const net = personNet(p);
+                [['JPY', net.J], ['TWD', net.T]].forEach(([c, v]) => { if (v > 0) unpaid[c] += v; else if (v < 0) owe[c] += -v; });
+            });
+            return { unpaid, owe };
+        }
+        // 「¥1,500 ＋ NT$500 ＝ 約 NT$802」：有日幣才補折台幣
+        function fmtByEq(by, rate) {
+            return fmtBy(by) + (by.JPY > 0 ? ` ＝ 約 NT$${Math.round(by.TWD + by.JPY * rate).toLocaleString()}` : '');
+        }
+
+        // 花費列表裡，這筆的代墊摘要
+        function shareLineHtml(e) {
+            const fp = friendPaid(e);
+            if (fp) {
+                const c = e.currency || 'JPY';
+                const b = fp.settled
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">已還</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">我欠</span>';
+                return `<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 mt-1">${b}<span>${escHtml(fp.name)} 先付 ${fmtMoney(c, e.amount)}</span><span class="text-slate-400">／ 我負擔 ${fmtMoney(c, fp.amount)}</span></div>`;
+            }
+            const list = shareEntries(e);
+            if (!list.length) return '';
+            const cur = e.currency || 'JPY', mine = myPart(e);
+            const badge = list.every(x => x.paid)
+                ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">代墊・已收</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800 font-medium">代墊</span>';
+            const who = list.map(x => `${escHtml(x.name)} ${fmtMoney(cur, x.amount)}${x.paid ? ' ✓' : ''}`).join('・');
+            return `<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 mt-1">${badge}<span>${who}</span><span class="text-slate-400">／ 我 ${fmtMoney(cur, mine.amount)}</span></div>`;
+        }
+
+        // ---- 表單裡的「朋友的份」列 ----
+        function shareRowHtml(which, s) {
+            s = s || {};
+            const onin = `updateShareSummary('${which}')`;
+            const paidBox = which === 'modal'
+                ? `<label class="shrink-0 inline-flex items-center gap-1 text-xs text-slate-600 cursor-pointer whitespace-nowrap"><input type="checkbox" class="share-paid w-4 h-4 rounded border-slate-300" ${s.paid ? 'checked' : ''}>已收</label>`
+                : '';
+            return `<div class="share-row flex flex-wrap items-center gap-2">
+                <input type="text" list="friendNames" value="${escHtml(s.name || '')}" placeholder="朋友" oninput="${onin}" class="share-name flex-1 min-w-[6rem] px-2 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                <input type="number" inputmode="decimal" min="0" value="${s.amount || ''}" placeholder="金額" oninput="${onin}" class="share-amt w-24 shrink-0 px-2 py-2 border border-slate-300 rounded-lg text-sm text-right focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                ${paidBox}
+                <button type="button" onclick="removeShareRow(this, '${which}')" class="shrink-0 w-8 h-8 text-slate-400 hover:text-red-500" title="移除這位"><i class="fas fa-times"></i></button>
+            </div>`;
+        }
+        function shareRows(which) {
+            return [...document.querySelectorAll('#' + SHARE_IDS[which].rows + ' .share-row')];
+        }
+        function addShareRow(which) {
+            document.getElementById(SHARE_IDS[which].rows).insertAdjacentHTML('beforeend', shareRowHtml(which));
+            const names = document.querySelectorAll('#' + SHARE_IDS[which].rows + ' .share-name');
+            names[names.length - 1].focus();
+            updateShareSummary(which);
+        }
+        function removeShareRow(btn, which) {
+            btn.closest('.share-row').remove();
+            updateShareSummary(which);
+        }
+        function fillShareRows(which, data) {
+            const box = document.getElementById(SHARE_IDS[which].rows);
+            box.innerHTML = '';
+            Object.values((data && data.shares) || {}).forEach(s => {
+                if (s && s.name) box.insertAdjacentHTML('beforeend', shareRowHtml(which, s));
+            });
+            updateShareSummary(which);
+        }
+
+        // 均分：我和填了名字的朋友平分，除不盡的零頭算我的
+        function splitEvenly(which) {
+            const rows = shareRows(which);
+            const amount = parseFloat(document.getElementById(PAY_IDS[which].amt).value) || 0;
+            const msg = document.getElementById(SHARE_IDS[which].sum);
+            if (!rows.length) { msg.innerHTML = '<span class="text-slate-500">先按「加一位」填朋友的名字，再按均分</span>'; return; }
+            if (amount <= 0) { msg.innerHTML = '<span class="text-slate-500">先填上面的金額，再按均分</span>'; return; }
+            const each = Math.floor(amount / (rows.length + 1));
+            rows.forEach(r => { r.querySelector('.share-amt').value = each; });
+            updateShareSummary(which);
+        }
+
+        // 讀表單裡的朋友的份；回傳 { list } 或 { error }
+        function readShares(which) {
+            if (document.getElementById(PAY_IDS[which].pay).value === 'friend') return { list: [] };
+            const amount = parseFloat(document.getElementById(PAY_IDS[which].amt).value) || 0;
+            const cur = document.getElementById(PAY_IDS[which].cur).value;
+            const list = [];
+            for (const r of shareRows(which)) {
+                const name = r.querySelector('.share-name').value.trim();
+                const amt = parseFloat(r.querySelector('.share-amt').value) || 0;
+                if (!name && !amt) continue;   // 整列空白就略過
+                if (!name) return { error: '有一列填了金額，但沒寫是哪位朋友' };
+                if (amt <= 0) return { error: '「' + name + '」還沒填金額' };
+                const item = { name, amount: amt };
+                const paidEl = r.querySelector('.share-paid');
+                if (paidEl && paidEl.checked) item.paid = true;
+                list.push(item);
+            }
+            const sum = list.reduce((a, x) => a + x.amount, 0);
+            if (sum > amount) return { error: '朋友的份合計 ' + fmtMoney(cur, sum) + '，比這筆金額 ' + fmtMoney(cur, amount) + ' 還多' };
+            return { list };
+        }
+
+        function updateShareSummary(which) {
+            const el = document.getElementById(SHARE_IDS[which].sum);
+            const rows = shareRows(which);
+            if (!rows.length) { el.innerHTML = ''; return; }
+            const ids = PAY_IDS[which];
+            const cur = document.getElementById(ids.cur).value;
+            const amount = parseFloat(document.getElementById(ids.amt).value) || 0;
+            const fee = parseFloat(document.getElementById(ids.fee).value) || 0;
+            const sum = rows.reduce((a, r) => a + (parseFloat(r.querySelector('.share-amt').value) || 0), 0);
+            if (amount <= 0) { el.innerHTML = '<span class="text-slate-500">先填上面的金額，這裡會算出你自己的份</span>'; return; }
+            if (sum > amount) { el.innerHTML = `<span class="text-red-500">朋友的份合計 ${fmtMoney(cur, sum)}，比這筆金額 ${fmtMoney(cur, amount)} 還多</span>`; return; }
+            const feePart = shareFeeOn && fee > 0 ? Math.round(fee * sum / amount) : 0;
+            el.innerHTML = `我的 <b class="text-slate-700">${fmtMoney(cur, amount - sum)}</b> ｜ 朋友合計 <b class="text-amber-600">${fmtMoney(cur, sum)}</b>${feePart ? `（再加手續費 ${fmtMoney(cur, feePart)}）` : ''}`;
+        }
+
+        // 名字建議：用過的朋友、代購的委託人
+        function updateFriendNames() {
+            const names = new Set();
+            Object.values(currentExpensesData || {}).forEach(e => { shareEntries(e).forEach(x => names.add(x.name)); if (e.paidBy) names.add(String(e.paidBy)); });
+            Object.values(currentProxyData || {}).forEach(p => { if (p && p.person) names.add(String(p.person)); });
+            document.getElementById('friendNames').innerHTML = [...names].map(n => `<option value="${escHtml(n)}">`).join('');
+        }
+
+        // ---- 「代墊收款」分頁 ----
+        function mdDate(d) {
+            const t = new Date(d);
+            return (t.getMonth() + 1) + '/' + t.getDate();
+        }
+        function expenseTitle(e) {
+            return e.item || e.note || getCategoryInfo(e.category).name;
+        }
+
+        // ========== 代墊：原幣別累積、中間隨時看折台幣、可記還款、最後結算 ==========
+        let settlementsData = null;     // 雲端結算紀錄
+        let repaymentsData = null;      // 雲端還款紀錄 { name, dir: 'in'(他還我)|'out'(我還他), cur, amount, note, at, settled }
+        const settleUI = {};            // 每位朋友的結算面板狀態 { open, cur, rate, total, mode }
+        const repayUI = {};             // 每位朋友的還款表單狀態 { open, dir, cur, amount, note }
+
+        function curOf(e) { return (e.currency || 'JPY') === 'TWD' ? 'TWD' : 'JPY'; }
+        function fmtRate(r) { return String(parseFloat(Number(r).toFixed(6))); }
+
+        // 依朋友整理：mine＝我先付（他欠我）、owe＝他先付（我欠他）；只有還款紀錄的朋友也算
+        function advanceByPerson(data) {
+            const people = {};
+            const slot = n => (people[n] = people[n] || { name: n, mine: [], owe: [] });
+            Object.entries(data || {}).forEach(([key, e]) => {
+                shareEntries(e).forEach(x => slot(x.name).mine.push({ key, e, x }));
+                const fp = friendPaid(e);
+                if (fp) slot(fp.name).owe.push({ key, e, fp });
+            });
+            Object.values(repaymentsData || {}).forEach(r => { if (r && r.name) slot(String(r.name)); });
+            return people;
+        }
+        function repaysOf(name) {
+            return Object.entries(repaymentsData || {}).filter(([, r]) => r && r.name === name && Number(r.amount) > 0)
+                .sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+        }
+
+        // 各幣別目前的淨額（扣掉還款）：J、T 正＝他要給我，負＝我要給他
+        function personNet(p) {
+            const mine = { JPY: 0, TWD: 0 }, owe = { JPY: 0, TWD: 0 }, repIn = { JPY: 0, TWD: 0 }, repOut = { JPY: 0, TWD: 0 };
+            p.mine.forEach(l => { if (!l.x.paid) mine[curOf(l.e)] += l.x.amount + l.x.feePart; });
+            p.owe.forEach(l => { if (!l.fp.settled) owe[curOf(l.e)] += l.fp.amount; });
+            repaysOf(p.name).forEach(([, r]) => {
+                if (r.settled) return;
+                const c = r.cur === 'TWD' ? 'TWD' : 'JPY';
+                if (r.dir === 'out') repOut[c] += Number(r.amount); else repIn[c] += Number(r.amount);
+            });
+            return {
+                mine, owe, repIn, repOut,
+                J: mine.JPY - owe.JPY - repIn.JPY + repOut.JPY,
+                T: mine.TWD - owe.TWD - repIn.TWD + repOut.TWD
+            };
+        }
+        function netText(net, you) {
+            const a = [];
+            [['JPY', net.J], ['TWD', net.T]].forEach(([c, v]) => {
+                if (v !== 0) a.push((v > 0 ? (you ? '你要給我 ' : '他要給我 ') : (you ? '我要給你 ' : '我要給他 ')) + fmtMoney(c, Math.abs(v)));
+            });
+            return a.length ? a.join('；') : '兩邊剛好抵銷';
+        }
+
+        // 換算：用哪種幣別結（預設台幣＝只把日幣換成台幣）、匯率、總額。填了「實際金額」就由它反推匯率
+        function settleCompute(name, net) {
+            const st = settleUI[name] || {};
+            const S = st.cur || 'TWD';
+            const own = S === 'TWD' ? net.T : net.J;       // 本來就是這個幣別的
+            const other = S === 'TWD' ? net.J : net.T;     // 需要換算的
+            const needConv = other !== 0;
+            let rate = Number(st.rate) > 0 ? Number(st.rate) : pageRate();
+            const conv = r => (S === 'TWD' ? other * r : other / r);
+            let total = Math.round(own + (needConv ? conv(rate) : 0));
+            let warn = '';
+            if (needConv && st.mode === 'total' && String(st.total || '') !== '') {
+                const abs = Number(st.total);
+                if (abs > 0) {
+                    const signed = (total < 0 ? -1 : 1) * abs;
+                    const r = S === 'TWD' ? (signed - own) / other : (signed === own ? NaN : other / (signed - own));
+                    if (Number.isFinite(r) && r > 0) { rate = r; total = Math.round(signed); }
+                    else warn = '這個金額和兩邊的數字對不起來，反推不出匯率';
+                }
+            }
+            return { S, own, other, needConv, rate, total, warn };
+        }
+        function settleResultHtml(c) {
+            let h = c.total === 0 ? '兩邊剛好抵銷'
+                : `${c.total > 0 ? '他要給我' : '我要給他'} <b class="text-base ${c.total > 0 ? 'text-amber-600' : 'text-rose-500'}">${fmtMoney(c.S, Math.abs(c.total))}</b>`;
+            if (c.needConv && !c.warn) h += ` <span class="text-xs text-slate-500">（${fmtMoney(c.S === 'TWD' ? 'JPY' : 'TWD', Math.abs(c.other))} 以 1 日圓＝${fmtRate(c.rate)} 台幣換算）</span>`;
+            if (c.warn) h += ` <span class="text-xs text-red-500">${c.warn}</span>`;
+            return h;
+        }
+        // 卡片上的「折台幣」一行：¥530 ＋ NT$508 ＝ 約 NT$615
+        function convLineHtml(net, c) {
+            if (!c.needConv) return '';
+            const sign = c.total < 0 ? -1 : 1;
+            let eq = '', first = true;
+            [['JPY', net.J], ['TWD', net.T]].forEach(([cur, v]) => {
+                if (v === 0) return;
+                const x = v * sign;
+                eq += (first ? (x < 0 ? '−' : '') : (x < 0 ? ' − ' : ' ＋ ')) + fmtMoney(cur, Math.abs(x));
+                first = false;
+            });
+            const dir = c.total === 0 ? '剛好抵銷' : (c.total > 0 ? '他要給我' : '我要給他');
+            return `折${c.S === 'TWD' ? '台幣' : '日幣'}：${dir} ${c.total === 0 ? '' : `<b class="${c.total > 0 ? 'text-amber-600' : 'text-rose-500'}">${c.warn ? '' : '約 '}${fmtMoney(c.S, Math.abs(c.total))}</b>`} <span class="text-xs text-slate-500">（${eq}，1 日圓＝${fmtRate(c.rate)} 台幣）</span>`;
+        }
+
+        function settleToggle(name) {
+            const st = (settleUI[name] = settleUI[name] || {});
+            st.open = !st.open;
+            renderAdvance(currentExpensesData);
+        }
+        function settleSet(name, key, v) {
+            const st = (settleUI[name] = settleUI[name] || { open: true });
+            st[key] = v;
+            if (key === 'cur') { st.rate = ''; st.total = ''; st.mode = ''; }
+            renderAdvance(currentExpensesData);
+        }
+        // 輸入匯率或實際金額：只更新結果、折台幣那行和另一格，不整頁重畫（不然輸入框會掉焦點）
+        function settleInput(name, field, value) {
+            const st = (settleUI[name] = settleUI[name] || { open: true });
+            if (field === 'rate') { st.rate = value; st.mode = 'rate'; st.total = ''; }
+            else { st.total = value; st.mode = 'total'; }
+            const p = advanceByPerson(currentExpensesData)[name];
+            if (!p) return;
+            const net = personNet(p), c = settleCompute(name, net);
+            document.querySelectorAll('[data-settle-out]').forEach(el => { if (el.dataset.name === name) el.innerHTML = settleResultHtml(c); });
+            document.querySelectorAll('[data-conv-out]').forEach(el => { if (el.dataset.name === name) el.innerHTML = convLineHtml(net, c); });
+            document.querySelectorAll('[data-settle-field]').forEach(el => {
+                if (el.dataset.name !== name || el.dataset.settleField === field) return;
+                el.value = field === 'total' ? fmtRate(c.rate) : (c.needConv ? Math.abs(c.total) : '');
+            });
+        }
+
+        // ---- 中間還款 ----
+        function repayToggle(name) {
+            const st = (repayUI[name] = repayUI[name] || {});
+            st.open = !st.open;
+            renderAdvance(currentExpensesData);
+        }
+        function repayInput(name, field, value) {
+            (repayUI[name] = repayUI[name] || { open: true })[field] = value;
+        }
+        function repayAdd(name) {
+            const st = repayUI[name] || {};
+            const p = advanceByPerson(currentExpensesData)[name];
+            const defDir = p && personNet(p).T + personNet(p).J * pageRate() < 0 ? 'out' : 'in';
+            const dir = st.dir || defDir, cur = st.cur || 'TWD', amount = parseFloat(st.amount);
+            if (!(amount > 0)) { alert('請填還款金額'); return; }
+            setSyncStatus('syncing', '同步中...');
+            const rec = { name, dir, cur, amount, at: Date.now() };
+            if (st.note && st.note.trim()) rec.note = st.note.trim();
+            repayRef.push(rec)
+                .then(() => { delete repayUI[name]; })
+                .catch(err => { setSyncStatus('error', '儲存失敗'); alert('儲存失敗：' + err.message); });
+        }
+        function repayDelete(key) {
+            if (!confirm('刪除這筆還款紀錄？')) return;
+            repayRef.child(key).remove().catch(err => alert('刪除失敗：' + err.message));
+        }
+
+        function renderAdvance(data) {
+            const box = document.getElementById('advanceList');
+            if (!box) return;
+            const people = advanceByPerson(data);
+            const names = Object.keys(people);
+            if (!names.length) {
+                box.innerHTML = '<p class="text-center text-slate-400 py-8 text-sm">還沒有代墊紀錄<br>我先付：新增時按「加一位」填朋友的份<br>朋友先付：付款方式選「朋友先付」</p>';
+                return;
+            }
+            const byDate = (a, b) => (a.e.date || '').localeCompare(b.e.date || '') || (a.e.createdAt || 0) - (b.e.createdAt || 0);
+            const isOpen = p => p.mine.some(l => !l.x.paid) || p.owe.some(l => !l.fp.settled) || repaysOf(p.name).some(([, r]) => !r.settled);
+            names.sort((a, b) => (isOpen(people[b]) - isOpen(people[a])) || a.localeCompare(b, 'zh-Hant'));
+
+            box.innerHTML = names.map(name => {
+                const p = people[name], net = personNet(p), open = isOpen(p);
+                const both = p.mine.length > 0 && p.owe.length > 0;
+                const head = t => both ? `<p class="text-xs font-bold text-slate-500 mt-3 mb-1">${t}</p>` : '';
+                const hasMine = p.mine.some(l => !l.x.paid), hasOwe = p.owe.some(l => !l.fp.settled);
+                const reps = repaysOf(name), openReps = reps.filter(([, r]) => !r.settled);
+                const en = escHtml(name);
+
+                const mineRows = p.mine.sort(byDate).map(l => {
+                    const ec = curOf(l.e), tot = l.x.amount + l.x.feePart;
+                    const detail = fmtMoney(ec, l.x.amount) + (l.x.feePart ? ` + 手續費 ${fmtMoney(ec, l.x.feePart)}` : '');
+                    return `<label class="flex items-center gap-3 py-2 cursor-pointer ${l.x.paid ? 'opacity-50' : ''}">
+                        <input type="checkbox" ${l.x.paid ? 'checked' : ''} onchange="toggleSharePaid('${l.key}', '${l.x.k}', this.checked)" class="w-5 h-5 shrink-0 rounded border-slate-300">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 ${l.x.paid ? 'line-through' : ''}">${mdDate(l.e.date)} ${escHtml(expenseTitle(l.e))}</p>
+                            <p class="text-xs text-slate-500">${detail}</p>
+                        </div>
+                        <span class="shrink-0 font-bold tabular-nums ${l.x.paid ? 'text-emerald-600' : 'text-amber-600'}">${fmtMoney(ec, tot)}</span>
+                    </label>`;
+                }).join('');
+
+                const oweRows = p.owe.sort(byDate).map(l => {
+                    const ec = curOf(l.e);
+                    const detail = fmtMoney(ec, l.fp.amount) + (l.fp.amount < Number(l.e.amount) ? `（他付了 ${fmtMoney(ec, l.e.amount)}）` : '');
+                    return `<label class="flex items-center gap-3 py-2 cursor-pointer ${l.fp.settled ? 'opacity-50' : ''}">
+                        <input type="checkbox" ${l.fp.settled ? 'checked' : ''} onchange="toggleFriendSettled('${l.key}', this.checked)" class="w-5 h-5 shrink-0 rounded border-slate-300">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 ${l.fp.settled ? 'line-through' : ''}">${mdDate(l.e.date)} ${escHtml(expenseTitle(l.e))}</p>
+                            <p class="text-xs text-slate-500">${detail}</p>
+                        </div>
+                        <span class="shrink-0 font-bold tabular-nums ${l.fp.settled ? 'text-emerald-600' : 'text-rose-500'}">${fmtMoney(ec, l.fp.amount)}</span>
+                    </label>`;
+                }).join('');
+
+                const repRows = reps.map(([k, r]) => {
+                    const d = new Date(r.at || 0);
+                    return `<div class="flex items-center justify-between gap-2 text-xs py-1 ${r.settled ? 'opacity-50' : ''}">
+                        <span class="text-slate-600">${d.getMonth() + 1}/${d.getDate()} ${r.dir === 'out' ? '我還他' : '他還我'} <b>${fmtMoney(r.cur === 'TWD' ? 'TWD' : 'JPY', r.amount)}</b>${r.note ? ` <span class="text-slate-400">${escHtml(r.note)}</span>` : ''}${r.settled ? ' <span class="text-emerald-600">已結算</span>' : ''}</span>
+                        <button onclick="repayDelete('${k}')" class="text-slate-400 hover:text-red-500 shrink-0" title="刪除這筆還款紀錄"><i class="fas fa-times"></i></button>
+                    </div>`;
+                }).join('');
+
+                // 累積、還款、目前、折台幣
+                let sum = '';
+                if (hasMine) sum += `他欠我 <b class="text-amber-600">${fmtBy(net.mine)}</b>`;
+                if (hasOwe) sum += `${sum ? ' ｜ ' : ''}我欠他 <b class="text-rose-500">${fmtBy(net.owe)}</b>`;
+                if (!sum && !openReps.length) sum = '<span class="text-emerald-600">目前沒有未結的</span>';
+                const repLine = openReps.length
+                    ? `<p class="text-sm mt-0.5 text-slate-600">已還款：${[net.repIn.JPY || net.repIn.TWD ? '他還我 ' + fmtBy(net.repIn) : '', net.repOut.JPY || net.repOut.TWD ? '我還他 ' + fmtBy(net.repOut) : ''].filter(Boolean).join('；')}</p>` : '';
+                const showNow = open && ((hasMine && hasOwe) || openReps.length);
+                const nowLine = showNow ? `<p class="text-sm mt-0.5">目前：<b>${netText(net)}</b></p>` : '';
+                const c = settleCompute(name, net);
+                const convLine = open ? `<p class="text-sm mt-0.5" data-conv-out data-name="${en}">${convLineHtml(net, c)}</p>` : '';
+
+                // 還款表單
+                const rs = repayUI[name] || {};
+                let repayPanel = '';
+                if (rs.open) {
+                    const defDir = net.T + net.J * pageRate() < 0 ? 'out' : 'in';
+                    const dir = rs.dir || defDir, cur = rs.cur || 'TWD';
+                    const opt = (v, cur0, label) => `<option value="${v}" ${cur0 === v ? 'selected' : ''}>${label}</option>`;
+                    repayPanel = `<div class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200">
+                        <p class="text-xs font-bold text-slate-600 mb-2">記一筆中間先還的款（會從對應幣別扣掉）</p>
+                        <div class="grid grid-cols-[5.5rem_4.5rem_1fr] gap-2">
+                            <select data-name="${en}" onchange="repayInput(this.dataset.name, 'dir', this.value)" class="px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white">${opt('in', dir, '他還我')}${opt('out', dir, '我還他')}</select>
+                            <select data-name="${en}" onchange="repayInput(this.dataset.name, 'cur', this.value)" class="px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white">${opt('TWD', cur, '台幣')}${opt('JPY', cur, '日幣')}</select>
+                            <input type="number" min="0" inputmode="decimal" placeholder="金額" value="${escHtml(rs.amount || '')}" data-name="${en}" oninput="repayInput(this.dataset.name, 'amount', this.value)" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <input type="text" placeholder="備註（選填，例如 現金、轉帳）" value="${escHtml(rs.note || '')}" data-name="${en}" oninput="repayInput(this.dataset.name, 'note', this.value)" class="mt-2 w-full px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <div class="mt-2 flex justify-end">
+                            <button data-name="${en}" onclick="repayAdd(this.dataset.name)" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white text-xs font-bold hover:bg-sky-600 whitespace-nowrap"><i class="fas fa-plus mr-1"></i>記錄還款</button>
+                        </div>
+                    </div>`;
+                }
+
+                // 結算面板
+                const st = settleUI[name] || {};
+                let panel = '';
+                if (open && st.open) {
+                    const seg = (v, label) => `<button data-name="${en}" onclick="settleSet(this.dataset.name, 'cur', '${v}')" class="px-3 py-1.5 text-xs font-bold ${c.S === v ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}">${label}</button>`;
+                    const rateVal = st.mode === 'rate' ? (st.rate || '') : fmtRate(c.rate);
+                    const totalVal = st.mode === 'total' ? (st.total || '') : (c.needConv ? Math.abs(c.total) : '');
+                    panel = `<div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs text-slate-600">用哪種幣別結：</span>
+                            <div class="inline-flex rounded-lg overflow-hidden border border-slate-300">${seg('JPY', '日幣')}${seg('TWD', '台幣')}</div>
+                        </div>
+                        ${c.needConv ? `<div class="grid grid-cols-2 gap-2 mt-2">
+                            <div>
+                                <label class="text-xs text-slate-500">匯率（1 日圓＝幾台幣）</label>
+                                <input type="number" step="0.0001" min="0" inputmode="decimal" data-name="${en}" data-settle-field="rate" value="${escHtml(rateVal)}" oninput="settleInput(this.dataset.name, 'rate', this.value)" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-500">實際${c.S === 'TWD' ? '台幣' : '日幣'}總額（填了反推匯率）</label>
+                                <input type="number" min="0" inputmode="decimal" data-name="${en}" data-settle-field="total" value="${escHtml(totalVal)}" oninput="settleInput(this.dataset.name, 'total', this.value)" class="w-full px-2 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>` : ''}
+                        <p class="mt-2 text-sm" data-settle-out data-name="${en}">${settleResultHtml(c)}</p>
+                        <div class="mt-2 flex justify-end">
+                            <button data-name="${en}" onclick="settleConfirm(this.dataset.name)" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 whitespace-nowrap"><i class="fas fa-check mr-1"></i>確認結清</button>
+                        </div>
+                    </div>`;
+                }
+
+                // 結算紀錄
+                const hist = Object.entries(settlementsData || {}).filter(([, r]) => r && r.name === name).sort((a, b) => (a[1].at || 0) - (b[1].at || 0))
+                    .map(([k, r]) => {
+                        const d = new Date(r.at || 0);
+                        const dir = r.total > 0 ? '他給我' : r.total < 0 ? '我給他' : '抵銷';
+                        const detail = [r.nJ ? fmtMoney('JPY', Math.abs(r.nJ)) : '', r.nT ? fmtMoney('TWD', Math.abs(r.nT)) : ''].filter(Boolean).join(' ＋ ');
+                        return `<div class="flex items-center justify-between gap-2 text-xs text-emerald-700 py-1">
+                            <span>${d.getMonth() + 1}/${d.getDate()} 已結算：${dir} ${r.total ? fmtMoney(r.cur, Math.abs(r.total)) : ''}${r.rate ? `（1 日圓＝${fmtRate(r.rate)} 台幣）` : ''}${detail ? ` <span class="text-slate-400">〔${detail}〕</span>` : ''}</span>
+                            <button onclick="settleDelete('${k}')" class="text-slate-400 hover:text-red-500 shrink-0" title="刪除這筆結算紀錄（不會取消已結清的勾選）"><i class="fas fa-times"></i></button>
+                        </div>`;
+                    }).join('');
+
+                return `<section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-start justify-between gap-2 flex-wrap mb-2">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg">${en}</h4>
+                            <p class="text-sm">${sum}</p>
+                            ${repLine}
+                            ${nowLine}
+                            ${convLine}
+                        </div>
+                        <div class="flex gap-2 flex-wrap">
+                            ${open ? `<button data-name="${en}" onclick="copyAdvanceMsg(this.dataset.name, this)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-600 hover:bg-slate-50 whitespace-nowrap"><i class="fas fa-copy mr-1"></i>複製訊息</button>` : ''}
+                            <button data-name="${en}" onclick="repayToggle(this.dataset.name)" class="px-3 py-1.5 rounded-lg border border-sky-300 text-sky-700 text-xs font-bold hover:bg-sky-50 whitespace-nowrap"><i class="fas fa-coins mr-1"></i>還款</button>
+                            ${open ? `<button data-name="${en}" onclick="settleToggle(this.dataset.name)" class="px-3 py-1.5 rounded-lg ${st.open ? 'bg-emerald-600' : 'bg-emerald-500'} text-white text-xs font-bold hover:bg-emerald-600 whitespace-nowrap"><i class="fas fa-scale-balanced mr-1"></i>結算</button>` : '<span class="text-xs text-emerald-600 font-bold self-center"><i class="fas fa-circle-check mr-1"></i>已結清</span>'}
+                        </div>
+                    </div>
+                    ${repayPanel}
+                    ${panel}
+                    ${p.mine.length ? head('我先付（他欠我）') + `<div class="divide-y divide-slate-100">${mineRows}</div>` : ''}
+                    ${p.owe.length ? head('他先付（我欠他）') + `<div class="divide-y divide-slate-100">${oweRows}</div>` : ''}
+                    ${repRows ? `<p class="text-xs font-bold text-slate-500 mt-3 mb-1">還款紀錄</p><div class="divide-y divide-slate-100">${repRows}</div>` : ''}
+                    ${hist ? `<div class="mt-3 pt-2 border-t border-dashed border-slate-200">${hist}</div>` : ''}
+                </section>`;
+            }).join('');
+        }
+
+        // 勾／取消勾某一筆已收
+        function toggleSharePaid(key, k, checked) {
+            setSyncStatus('syncing', '同步中...');
+            expensesRef.child(key + '/shares/' + k + '/paid').set(checked ? true : null)
+                .catch(err => { setSyncStatus('error', '儲存失敗'); alert('儲存失敗：' + err.message); });
+        }
+        // 勾／取消勾「我還他了」
+        function toggleFriendSettled(key, checked) {
+            setSyncStatus('syncing', '同步中...');
+            expensesRef.child(key + '/settled').set(checked ? true : null)
+                .catch(err => { setSyncStatus('error', '儲存失敗'); alert('儲存失敗：' + err.message); });
+        }
+
+        // 確認結清：這位朋友所有未結的筆和還款都標成已結清，並記下結算幣別、匯率、金額
+        function settleConfirm(name) {
+            const p = advanceByPerson(currentExpensesData)[name];
+            if (!p) return;
+            const net = personNet(p), c = settleCompute(name, net);
+            if (c.warn) { alert(c.warn); return; }
+            const updates = {}, repayUpdates = {};
+            let n = 0;
+            p.mine.forEach(l => { if (!l.x.paid) { updates[l.key + '/shares/' + l.x.k + '/paid'] = true; n++; } });
+            p.owe.forEach(l => { if (!l.fp.settled) { updates[l.key + '/settled'] = true; n++; } });
+            repaysOf(name).forEach(([k, r]) => { if (!r.settled) { repayUpdates[k + '/settled'] = true; n++; } });
+            if (!n) return;
+            const result = c.total === 0 ? '兩邊剛好抵銷' : (c.total > 0 ? '他要給我 ' : '我要給他 ') + fmtMoney(c.S, Math.abs(c.total));
+            if (!confirm('把「' + name + '」全部 ' + n + ' 筆（含還款紀錄）標成已結清？\n' + result + (c.needConv ? '（1 日圓＝' + fmtRate(c.rate) + ' 台幣）' : ''))) return;
+            setSyncStatus('syncing', '同步中...');
+            const writes = [];
+            if (Object.keys(updates).length) writes.push(expensesRef.update(updates));
+            if (Object.keys(repayUpdates).length) writes.push(repayRef.update(repayUpdates));
+            Promise.all(writes)
+                .then(() => settleRef.push({ name, cur: c.S, rate: c.needConv ? Number(fmtRate(c.rate)) : null, total: c.total, nJ: net.J, nT: net.T, n, at: Date.now() }))
+                .then(() => { delete settleUI[name]; })
+                .catch(err => { setSyncStatus('error', '儲存失敗'); alert('儲存失敗：' + err.message); });
+        }
+        function settleDelete(key) {
+            if (!confirm('刪除這筆結算紀錄？（已經勾起來的結清狀態不會取消）')) return;
+            settleRef.child(key).remove().catch(err => alert('刪除失敗：' + err.message));
+        }
+
+        // 要傳給朋友的訊息：各筆用原幣別，加上還款，最後折成台幣（或結算面板選的幣別）
+        function advanceMessage(name) {
+            const p = advanceByPerson(currentExpensesData)[name];
+            if (!p) return '';
+            const byDate = (a, b) => (a.e.date || '').localeCompare(b.e.date || '') || (a.e.createdAt || 0) - (b.e.createdAt || 0);
+            const mine = p.mine.filter(l => !l.x.paid).sort(byDate), owe = p.owe.filter(l => !l.fp.settled).sort(byDate);
+            const reps = repaysOf(name).filter(([, r]) => !r.settled);
+            if (!mine.length && !owe.length && !reps.length) return '';
+            const net = personNet(p), c = settleCompute(name, net);
+            let msg = `【岡山代墊】${name}\n`;
+            if (mine.length) {
+                msg += (owe.length ? '我先付（你要給我）：\n' : '') + mine.map(l => {
+                    const ec = curOf(l.e);
+                    return `${mdDate(l.e.date)} ${expenseTitle(l.e)} ${fmtMoney(ec, l.x.amount)}`
+                        + (l.x.feePart ? ` + 手續費 ${fmtMoney(ec, l.x.feePart)} = ${fmtMoney(ec, l.x.amount + l.x.feePart)}` : '');
+                }).join('\n') + '\n';
+            }
+            if (owe.length) msg += '你先付（我要給你）：\n' + owe.map(l => `${mdDate(l.e.date)} ${expenseTitle(l.e)} ${fmtMoney(curOf(l.e), l.fp.amount)}`).join('\n') + '\n';
+            if (reps.length) {
+                msg += '已還款：\n' + reps.map(([, r]) => {
+                    const d = new Date(r.at || 0);
+                    return `${d.getMonth() + 1}/${d.getDate()} ${r.dir === 'out' ? '我還你' : '你還我'} ${fmtMoney(r.cur === 'TWD' ? 'TWD' : 'JPY', r.amount)}`;
+                }).join('\n') + '\n';
+            }
+            msg += '目前：' + netText(net, true);
+            if (c.needConv) {
+                msg += `\n折${c.S === 'TWD' ? '台幣' : '日幣'}：` + (c.total === 0 ? '剛好抵銷' : (c.total > 0 ? '你要給我 約 ' : '我要給你 約 ') + fmtMoney(c.S, Math.abs(c.total))) + `（1 日圓＝${fmtRate(c.rate)} 台幣）`;
+            }
+            return msg;
+        }
+
+        function copyAdvanceMsg(name, btn) {
+            const text = advanceMessage(name);
+            if (!text) { alert('「' + name + '」沒有待收的款項'); return; }
+            const ok = () => {
+                if (!btn) return;
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-1"></i>已複製';
+                setTimeout(() => { btn.innerHTML = old; }, 1500);
+            };
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                let done = false;
+                try { done = document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta);
+                if (done) ok(); else prompt('請手動複製下面的文字：', text);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fallback);
+            else fallback();
+        }
+
+        // 手續費要不要按比例一起收（存雲端，兩支手機一致）
+        function setShareFee(on) {
+            shareFeeOn = !!on;
+            settingsRef.update({ shareFee: shareFeeOn });
+            refreshAll();
+        }
+        function refreshAll() {
+            renderExpenses(currentExpensesData);
+            renderAdvance(currentExpensesData);
+            updateStats(currentExpensesData, currentProxyData);
+            ['form', 'modal'].forEach(updateShareSummary);
+        }
+
         // 開啟編輯花費彈窗
         function editExpense(key) {
             expensesRef.child(key).once('value', (snapshot) => {
@@ -793,6 +1561,10 @@
                 document.getElementById('modalExpenseFeeOn').checked = data.payment !== 'card_taishin' || (data.fee || 0) > 0;
                 
                 updateModalPaymentFields(true);
+                fillShareRows('modal', data);
+                fillFriendPay('modal', data);
+                document.getElementById('modalExpenseFxRate').value = data.fxRate > 0 ? data.fxRate : '';
+                updateModalFx();
                 // 重新載入手續費（如果是刷卡的話）
                 if (data.fee) {
                     document.getElementById('modalExpenseFee').value = data.fee;
@@ -826,8 +1598,16 @@
                 return;
             }
 
+            const sh = readShares('modal');
+            if (sh.error) { alert(sh.error); return; }
+            let fp = null;
+            if (payment === 'friend') { fp = readFriendPay('modal', amount); if (fp.error) { alert(fp.error); return; } }
+            const fxRaw = parseFloat(document.getElementById('modalExpenseFxRate').value);
+            const fxRate = currency === 'JPY' && fxRaw > 0 ? fxRaw : null;
+            if (fxRate && (fxRate < 0.05 || fxRate > 1)) { alert('匯率 ' + fxRate + ' 看起來不對（1 日圓約 0.2 台幣）'); return; }
+
             setSyncStatus('syncing', '同步中...');
-            expensesRef.child(key).update({ date, category, amount, currency, fee, item, payment, note, store: store || null, rewardRate: payment === 'card_taishin' ? readRewardRate('modal') : null, pending: null })
+            expensesRef.child(key).update({ date, category, amount, currency, fee, item, payment, note, store: store || null, rewardRate: payment === 'card_taishin' ? readRewardRate('modal') : null, shares: sh.list.length ? sh.list : null, paidBy: fp ? fp.name : null, myShare: fp && fp.mine < amount ? fp.mine : null, settled: fp && fp.settled ? true : null, fxRate: fxRate, pending: null })
                 .then(() => { closeExpenseModal(); })
                 .catch(err => {
                     setSyncStatus('error', '儲存失敗');
@@ -992,6 +1772,7 @@
                 hotel: { icon: '🏨', name: '住宿', class: 'category-hotel' },
                 shopping: { icon: '🛍️', name: '購物', class: 'category-shopping' },
                 anime: { icon: '🎮', name: '動漫', class: 'category-anime' },
+                admission: { icon: '⛩️', name: '門票', class: 'category-admission' },
                 play: { icon: '🎮', name: '動漫', class: 'category-anime' }, // 舊資料「其他玩樂」歸到動漫
                 food: { icon: '🍜', name: '飲食', class: 'category-food' },
                 other: { icon: '📦', name: '其他', class: 'category-other' }
@@ -1006,7 +1787,8 @@
                 paypay_taishin: { icon: '📱', name: 'PayPay(台新)', class: 'text-purple-600' },
                 card_esun: { icon: '💳', name: '玉山卡', class: 'text-blue-600' },
                 card_taishin: { icon: '💳', name: '台新卡', class: 'text-purple-600' },
-                cash: { icon: '💴', name: '現金', class: 'text-emerald-600' }
+                cash: { icon: '💴', name: '現金', class: 'text-emerald-600' },
+                friend: { icon: '🤝', name: '朋友先付', class: 'text-amber-600' }
             };
             return info[payment] || info.cash;
         }
@@ -1042,7 +1824,7 @@
             // 篩選資料
             const filteredEntries = entries.filter(([_, e]) => {
                 // 搜尋文字
-                const itemText = (e.item || '') + (e.note || '');
+                const itemText = (e.item || '') + (e.note || '') + shareEntries(e).map(x => x.name).join('') + (e.paidBy || '');
                 if (searchText && !itemText.toLowerCase().includes(searchText)) return false;
                 
                 // 分類篩選（處理舊資料對應）
@@ -1135,7 +1917,7 @@
                         jpyAmount = Math.round(e.amount / rate);
                     } else {
                         jpyAmount = e.amount + fee;
-                        twdAmount = Math.round((e.amount + fee) * rate);
+                        twdAmount = Math.round((e.amount + fee) * recRate(e, rate));
                     }
                     
                     const itemText = e.item ? e.item : (e.note || cat.name);
@@ -1156,12 +1938,13 @@
                                         <span class="${pay.class}">${pay.icon} ${pay.name}</span>
                                         ${e.payment === 'card_taishin' ? `<span class="text-emerald-600">回饋 ${taishinRewardRate(e)}% ≈ NT$${taishinReward(e, rate).toLocaleString()}</span>` : ''}
                                     </div>
+                                    ${shareLineHtml(e)}
                                 </div>
                             </div>
                             <div class="flex items-center justify-end gap-2 pl-10 sm:pl-0">
                                 <div class="shrink-0 text-right">
                                     <p class="font-bold ${amountColor} tabular-nums">${currencySymbol}${e.amount.toLocaleString()}</p>
-                                    <p class="text-xs text-slate-400 tabular-nums">${currency === 'TWD' ? '≈ ¥' + jpyAmount.toLocaleString() : '≈ NT$' + twdAmount.toLocaleString()}</p>
+                                    <p class="text-xs text-slate-400 tabular-nums">${currency === 'TWD' ? '≈ ¥' + jpyAmount.toLocaleString() : '≈ NT$' + twdAmount.toLocaleString() + (Number(e.fxRate) > 0 ? ' <span class="text-teal-500" title="這筆自訂匯率">@' + e.fxRate + '</span>' : '')}</p>
                                 </div>
                                 <div class="shrink-0 w-[50px] text-right">
                                     <p class="text-sm text-red-500 tabular-nums font-medium">${fee > 0 ? '(+' + fee + ')' : ''}</p>
@@ -1210,7 +1993,7 @@
                 return;
             }
 
-            let totalJPY = 0, totalTWD = 0;
+            let totalJPY = 0, totalTWD = 0, jpyAsTwd = 0;
             filteredEntries.forEach(([_, e]) => {
                 const currency = e.currency || 'JPY';
                 const fee = e.fee || 0;
@@ -1218,11 +2001,12 @@
                     totalTWD += e.amount + fee;
                 } else {
                     totalJPY += e.amount + fee;
+                    jpyAsTwd += (e.amount + fee) * recRate(e, rate);
                 }
             });
 
-            // 換算總額
-            const allTWD = Math.round(totalJPY * rate) + totalTWD;
+            // 換算總額（日幣逐筆用各自的匯率）
+            const allTWD = Math.round(jpyAsTwd) + totalTWD;
 
             countEl.textContent = filteredEntries.length;
             jpyEl.textContent = `¥${totalJPY.toLocaleString()}`;
@@ -1322,8 +2106,9 @@
             
             // 個人花費統計
             let totalPersonalJPY = 0;  // 日幣原始金額（含手續費）
+            let jpyTwdAcc = 0;         // 日幣逐筆用各自匯率換成台幣的累計
             let totalPersonalTWD = 0;  // 台幣原始金額（含手續費）
-            const categories = { transport: 0, hotel: 0, shopping: 0, anime: 0, food: 0, other: 0 };
+            const categories = { transport: 0, hotel: 0, shopping: 0, anime: 0, admission: 0, food: 0, other: 0 };
             
             if (expensesData) {
                 Object.values(expensesData).forEach(e => {
@@ -1331,27 +2116,28 @@
                     const fee = e.fee || 0;
                     
                     if (currency === 'TWD') {
-                        totalPersonalTWD += e.amount + fee; // 台幣金額 + 台幣手續費
+                        totalPersonalTWD += myPart(e).amount + myPart(e).fee; // 台幣金額 + 台幣手續費
                         // 換算成日幣來統計分類（不含手續費）
-                        const jpyEquiv = Math.round(e.amount / rate);
+                        const jpyEquiv = Math.round(myPart(e).amount / rate);
                         // 舊資料分類轉換：ticket -> transport, play -> anime
                         let mappedCategory = e.category;
                         if (mappedCategory === 'ticket') mappedCategory = 'transport';
                         if (mappedCategory === 'play') mappedCategory = 'anime';
                         categories[mappedCategory] = (categories[mappedCategory] || 0) + jpyEquiv;
                     } else {
-                        totalPersonalJPY += e.amount + fee; // 日幣金額 + 日幣手續費
+                        totalPersonalJPY += myPart(e).amount + myPart(e).fee; // 日幣金額 + 日幣手續費
+                        jpyTwdAcc += (myPart(e).amount + myPart(e).fee) * recRate(e, rate);
                         // 舊資料分類轉換：ticket -> transport, play -> anime
                         let mappedCategory = e.category;
                         if (mappedCategory === 'ticket') mappedCategory = 'transport';
                         if (mappedCategory === 'play') mappedCategory = 'anime';
-                        categories[mappedCategory] = (categories[mappedCategory] || 0) + e.amount;
+                        categories[mappedCategory] = (categories[mappedCategory] || 0) + myPart(e).amount;
                     }
                 });
             }
             
             // 換算值
-            const jpyToTWD = Math.round(totalPersonalJPY * rate);  // 日幣換算台幣
+            const jpyToTWD = Math.round(jpyTwdAcc);  // 日幣換算台幣（逐筆用各自的匯率）
             const twdToJPY = Math.round(totalPersonalTWD / rate);  // 台幣換算日幣
             
             // 總花費
@@ -1379,13 +2165,14 @@
             document.getElementById('catHotel').textContent = categories.hotel.toLocaleString();
             document.getElementById('catShopping').textContent = categories.shopping.toLocaleString();
             document.getElementById('catAnime').textContent = categories.anime.toLocaleString();
+            document.getElementById('catAdmission').textContent = categories.admission.toLocaleString();
             document.getElementById('catFood').textContent = categories.food.toLocaleString();
             document.getElementById('catOther').textContent = categories.other.toLocaleString();
 
             // 代購統計
             let totalProxy = 0, totalPaid = 0, totalUnpaid = 0;
             // 代購依分類加總（日幣），代購清單的分類：動漫 → 動漫，其餘（藥妝、零食、衣服、其他、未分類）→ 購物
-            const proxyCats = { transport: 0, hotel: 0, shopping: 0, anime: 0, food: 0, other: 0 };
+            const proxyCats = { transport: 0, hotel: 0, shopping: 0, anime: 0, admission: 0, food: 0, other: 0 };
             const proxyCatKey = c => (c === '動漫' ? 'anime' : 'shopping');
             
             if (proxyData) {
@@ -1399,12 +2186,17 @@
                 });
             }
             
-            [['Transport', 'transport'], ['Hotel', 'hotel'], ['Shopping', 'shopping'], ['Anime', 'anime'], ['Food', 'food'], ['Other', 'other']]
+            [['Transport', 'transport'], ['Hotel', 'hotel'], ['Shopping', 'shopping'], ['Anime', 'anime'], ['Admission', 'admission'], ['Food', 'food'], ['Other', 'other']]
                 .forEach(([id, k]) => { document.getElementById('catProxy' + id).textContent = proxyCats[k].toLocaleString(); });
             document.getElementById('totalProxy').textContent = totalProxy.toLocaleString();
             document.getElementById('totalProxyTWD').textContent = Math.round(totalProxy * rate).toLocaleString();
             document.getElementById('totalProxyPaid').textContent = totalPaid.toLocaleString();
             document.getElementById('totalProxyUnpaid').textContent = totalUnpaid.toLocaleString();
+
+            // 代墊：還沒結清的，依幣別分開（結算前不換算）
+            const adv = advanceTotals(expensesData);
+            document.getElementById('advanceUnpaidText').textContent = fmtByEq(adv.unpaid, rate);
+            document.getElementById('oweUnpaidText').textContent = fmtByEq(adv.owe, rate);
         }
 
         // 儲存當前資料供匯率變更時使用
@@ -1414,7 +2206,8 @@
         // 匯率變更時更新顯示
         document.getElementById('exchangeRate').addEventListener('change', function() {
             // 儲存匯率到 Firebase
-            settingsRef.set({ exchangeRate: this.value });
+            settingsRef.update({ exchangeRate: this.value });
+            renderAdvance(currentExpensesData);
             // 重新渲染
             renderExpenses(currentExpensesData);
             renderProxy(currentProxyData);
@@ -1424,6 +2217,8 @@
         // 即時監聽 Firebase 資料變化
         expensesRef.on('value', (snapshot) => {
             currentExpensesData = snapshot.val();
+            renderAdvance(currentExpensesData);
+            updateFriendNames();
             setSyncStatus('synced', '已同步');
             renderExpenses(currentExpensesData);
             updateStats(currentExpensesData, currentProxyData);
@@ -1431,6 +2226,7 @@
 
         proxyRef.on('value', (snapshot) => {
             currentProxyData = snapshot.val();
+            updateFriendNames();
             setSyncStatus('synced', '已同步');
             renderProxy(currentProxyData);
             updateStats(currentExpensesData, currentProxyData);
@@ -1439,9 +2235,31 @@
         // 讀取匯率設定
         settingsRef.on('value', (snapshot) => {
             const settings = snapshot.val();
+            let rateChanged = false;
             if (settings && settings.exchangeRate) {
-                document.getElementById('exchangeRate').value = settings.exchangeRate;
+                const rateEl = document.getElementById('exchangeRate');
+                rateChanged = rateEl.value !== String(settings.exchangeRate);
+                rateEl.value = settings.exchangeRate;
             }
+            // 手續費要不要按比例跟朋友收（沒設定過就預設要收）
+            const feeOn = !(settings && settings.shareFee === false);
+            document.getElementById('shareFeeToggle').checked = feeOn;
+            if (feeOn !== shareFeeOn) { shareFeeOn = feeOn; refreshAll(); }
+            else if (rateChanged) refreshAll();   // 雲端匯率剛到或剛變：全部用新匯率重算
+            else renderAdvance(currentExpensesData);
+        });
+
+        // 代墊結算紀錄
+        settleRef.on('value', (snapshot) => {
+            settlementsData = snapshot.val();
+            renderAdvance(currentExpensesData);
+        });
+
+        // 代墊中間還款紀錄
+        repayRef.on('value', (snapshot) => {
+            repaymentsData = snapshot.val();
+            renderAdvance(currentExpensesData);
+            updateStats(currentExpensesData, currentProxyData);
         });
 
         // ========== 從代購清單導入功能 ==========
@@ -1794,7 +2612,7 @@
             countEl.textContent = pendingCSVData.length;
 
             const getCatIcon = (cat) => {
-                const icons = { transport: '🚃', hotel: '🏨', shopping: '🛍️', anime: '🎮', food: '🍜', other: '📦' };
+                const icons = { transport: '🚃', hotel: '🏨', shopping: '🛍️', anime: '🎮', admission: '⛩️', food: '🍜', other: '📦' };
                 return icons[cat] || '📦';
             };
 
